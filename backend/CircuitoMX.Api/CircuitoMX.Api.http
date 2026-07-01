@@ -1,0 +1,6 @@
+@CircuitoMX.Api_HostAddress = http://localhost:5001
+
+GET {{CircuitoMX.Api_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
