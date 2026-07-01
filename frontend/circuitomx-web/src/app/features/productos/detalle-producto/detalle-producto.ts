@@ -1,9 +1,23 @@
-import { Component } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
+import { CurrencyPipe } from '@angular/common';
+import { ActivatedRoute, RouterLink } from '@angular/router';
+import { ProductService } from '../../../core/services/product.service';
+import { Product } from '../../../core/models/product.model';
 
 @Component({
   selector: 'app-detalle-producto',
-  imports: [],
+  imports: [CurrencyPipe, RouterLink],
   templateUrl: './detalle-producto.html',
-  styleUrl: './detalle-producto.css',
+  styleUrl: './detalle-producto.css'
 })
-export class DetalleProducto {}
+export class DetalleProducto implements OnInit {
+  private route = inject(ActivatedRoute);
+  private productService = inject(ProductService);
+
+  product = signal<Product | null>(null);
+
+  ngOnInit(): void {
+    const id = Number(this.route.snapshot.paramMap.get('id'));
+    this.productService.getById(id).subscribe(product => this.product.set(product));
+  }
+}
