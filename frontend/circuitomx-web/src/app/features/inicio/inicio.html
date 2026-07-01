@@ -1,1 +1,20 @@
-<p>inicio works!</p>
+<div class="p-5 mb-4 bg-body-tertiary rounded-3 text-center">
+  <h1>CircuitoMX</h1>
+  <p class="lead">Accesorios tech para llevar tu setup al siguiente nivel: audio, cómputo, gaming y wearables.</p>
+  <a routerLink="/productos" class="btn btn-primary">Ver catálogo</a>
+</div>
+
+<h2 class="mb-3">Productos destacados</h2>
+<div class="row row-cols-1 row-cols-md-3 g-4">
+  @for (product of featuredProducts(); track product.id) {
+    <div class="col">
+      <div class="card h-100">
+        <img [src]="product.imageUrl" [alt]="product.name" class="card-img-top">
+        <div class="card-body">
+          <h5 class="card-title">{{ product.name }}</h5>
+          <p class="card-text">{{ product.price | currency }}</p>
+        </div>
+      </div>
+    </div>
+  }
+</div>
