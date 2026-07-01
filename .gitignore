@@ -1,5 +1,16 @@
 .worktrees/
 
+# AI tooling (keep the repo clean of AI assistant traces)
+.claude/
+.cursor/
+.codeium/
+.aider*
+.github/copilot-instructions.md
+CLAUDE.md
+
+# Project docs / planning material (exam instructions, specs, plans)
+docs/
+
 # .NET
 backend/**/bin/
 backend/**/obj/
