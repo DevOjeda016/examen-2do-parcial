@@ -98,7 +98,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 1,
                             CategoryId = 1,
                             Description = "Audífonos inalámbricos con cancelación de ruido activa y 30 horas de batería.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-1/600/400",
+                            ImageUrl = "/Audífonos%20Inalámbricos%20NovaBeat%20X2.webp",
                             Name = "Audífonos Inalámbricos NovaBeat X2",
                             Price = 899.00m
                         },
@@ -107,7 +107,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 2,
                             CategoryId = 1,
                             Description = "Bocina Bluetooth resistente al agua (IPX6) con 12 horas de batería.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-2/600/400",
+                            ImageUrl = "/Bocina%20Portátil%20PulseWave%20Mini.webp",
                             Name = "Bocina Portátil PulseWave Mini",
                             Price = 549.00m
                         },
@@ -116,7 +116,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 3,
                             CategoryId = 1,
                             Description = "Micrófono de condensador USB con soporte antivibración incluido.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-3/600/400",
+                            ImageUrl = "/Micrófono%20USB%20StreamCast%20Pro.webp",
                             Name = "Micrófono USB StreamCast Pro",
                             Price = 1299.00m
                         },
@@ -125,7 +125,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 4,
                             CategoryId = 1,
                             Description = "Audífonos con sonido envolvente 7.1 y micrófono retráctil.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-4/600/400",
+                            ImageUrl = "/Audífonos%20Gamer%20SonicPulse%20GX.webp",
                             Name = "Audífonos Gamer SonicPulse GX",
                             Price = 749.00m
                         },
@@ -134,7 +134,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 5,
                             CategoryId = 2,
                             Description = "Mouse ergonómico de 2.4GHz con sensor óptico de 1600 DPI.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-5/600/400",
+                            ImageUrl = "/Mouse%20Inalámbrico%20OrbitLite%20M1.webp",
                             Name = "Mouse Inalámbrico OrbitLite M1",
                             Price = 399.00m
                         },
@@ -143,7 +143,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 6,
                             CategoryId = 2,
                             Description = "Teclado mecánico tamaño TKL con switches rojos e iluminación RGB.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-6/600/400",
+                            ImageUrl = "/Teclado%20Mecánico%20KeyForge%20TKL.webp",
                             Name = "Teclado Mecánico KeyForge TKL",
                             Price = 1099.00m
                         },
@@ -152,7 +152,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 7,
                             CategoryId = 2,
                             Description = "Hub USB-C con HDMI, lector de tarjetas y 3 puertos USB 3.0.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-7/600/400",
+                            ImageUrl = "/Hub%20USB-C%20ConnectAll%207-en-1.webp",
                             Name = "Hub USB-C ConnectAll 7-en-1",
                             Price = 649.00m
                         },
@@ -161,7 +161,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 8,
                             CategoryId = 2,
                             Description = "Base enfriadora para laptop con dos ventiladores silenciosos.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-8/600/400",
+                            ImageUrl = "/Base%20Enfriadora%20CoolBase%20Slim.webp",
                             Name = "Base Enfriadora CoolBase Slim",
                             Price = 499.00m
                         },
@@ -170,7 +170,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 9,
                             CategoryId = 3,
                             Description = "Control inalámbrico compatible con PC y consolas, doble vibración.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-9/600/400",
+                            ImageUrl = "/Control%20Inalámbrico%20GameGrip%20Pro.webp",
                             Name = "Control Inalámbrico GameGrip Pro",
                             Price = 899.00m
                         },
@@ -179,7 +179,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 10,
                             CategoryId = 3,
                             Description = "Mousepad extendido con iluminación RGB perimetral.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-10/600/400",
+                            ImageUrl = "/Mousepad%20XL%20ArenaGlow%20RGB.webp",
                             Name = "Mousepad XL ArenaGlow RGB",
                             Price = 349.00m
                         },
@@ -188,7 +188,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 11,
                             CategoryId = 3,
                             Description = "Soporte de escritorio con base antideslizante y puerto USB.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-11/600/400",
+                            ImageUrl = "/Soporte%20para%20Audífonos%20StandUp%20Neo.webp",
                             Name = "Soporte para Audífonos StandUp Neo",
                             Price = 249.00m
                         },
@@ -197,7 +197,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 12,
                             CategoryId = 3,
                             Description = "Volante con force feedback y pedales para juegos de carreras.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-12/600/400",
+                            ImageUrl = "/Volante%20para%20Carreras%20TurboWheel%20Lite.webp",
                             Name = "Volante para Carreras TurboWheel Lite",
                             Price = 1899.00m
                         },
@@ -206,7 +206,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 13,
                             CategoryId = 4,
                             Description = "Banda inteligente con monitor de ritmo cardiaco y notificaciones.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-13/600/400",
+                            ImageUrl = "/Smartband%20FitPulse%20Band%202.webp",
                             Name = "Smartband FitPulse Band 2",
                             Price = 699.00m
                         },
@@ -215,7 +215,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 14,
                             CategoryId = 4,
                             Description = "Smartwatch con GPS, resistencia al agua y 7 días de batería.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-14/600/400",
+                            ImageUrl = "/Reloj%20Inteligente%20ChronoFit%20Active.webp",
                             Name = "Reloj Inteligente ChronoFit Active",
                             Price = 1599.00m
                         },
@@ -224,7 +224,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 15,
                             CategoryId = 4,
                             Description = "Audífonos de conducción ósea para correr, no bloquean el oído.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-15/600/400",
+                            ImageUrl = "/Audífonos%20de%20Hueso%20BoneSound%20Run.webp",
                             Name = "Audífonos de Hueso BoneSound Run",
                             Price = 999.00m
                         },
@@ -233,7 +233,7 @@ namespace CircuitoMX.Api.Migrations
                             Id = 16,
                             CategoryId = 4,
                             Description = "Anillo inteligente con seguimiento de sueño y actividad.",
-                            ImageUrl = "https://picsum.photos/seed/circuitomx-16/600/400",
+                            ImageUrl = "/Anillo%20Inteligente%20PulseRing%20Mini.webp",
                             Name = "Anillo Inteligente PulseRing Mini",
                             Price = 2199.00m
                         });
