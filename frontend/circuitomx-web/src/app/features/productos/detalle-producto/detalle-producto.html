@@ -2,7 +2,7 @@
   <a routerLink="/productos" class="btn btn-link ps-0">&larr; Volver al catálogo</a>
   <div class="row">
     <div class="col-md-6">
-      <img [src]="p.imageUrl" [alt]="p.name" class="img-fluid rounded">
+      <img [src]="p.imageUrl" [alt]="p.name" class="img-fluid rounded" style="max-height: 420px; width: 100%; object-fit: contain; background-color: #f8f9fa; padding: 1rem;">
     </div>
     <div class="col-md-6">
       <h1>{{ p.name }}</h1>

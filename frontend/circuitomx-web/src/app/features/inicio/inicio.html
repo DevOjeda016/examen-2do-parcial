@@ -14,7 +14,7 @@
   @for (product of featuredProducts(); track product.id) {
     <div class="col">
       <div class="card h-100">
-        <img [src]="product.imageUrl" [alt]="product.name" class="card-img-top">
+        <img [src]="product.imageUrl" [alt]="product.name" class="card-img-top product-card-img">
         <div class="card-body">
           <h5 class="card-title">{{ product.name }}</h5>
           <p class="card-text">{{ product.price | currency }}</p>
