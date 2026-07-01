@@ -19,5 +19,8 @@ public class CircuitoMXDbContext(DbContextOptions<CircuitoMXDbContext> options) 
         modelBuilder.Entity<Product>()
             .Property(p => p.Price)
             .HasPrecision(10, 2);
+
+        modelBuilder.Entity<Category>().HasData(CircuitoMXSeedData.Categories);
+        modelBuilder.Entity<Product>().HasData(CircuitoMXSeedData.Products);
     }
 }
