@@ -1,0 +1,27 @@
+<div class="mb-4">
+  <input
+    type="search"
+    class="form-control mb-2"
+    placeholder="Buscar productos por nombre..."
+    [ngModel]="search"
+    (ngModelChange)="onSearchInput($event)">
+
+  <div class="btn-group" role="group">
+    <button
+      type="button"
+      class="btn btn-outline-secondary"
+      [class.active]="selectedCategoryId === null"
+      (click)="onCategoryClick(null)">
+      Todas
+    </button>
+    @for (category of categories; track category.id) {
+      <button
+        type="button"
+        class="btn btn-outline-secondary"
+        [class.active]="selectedCategoryId === category.id"
+        (click)="onCategoryClick(category.id)">
+        {{ category.name }}
+      </button>
+    }
+  </div>
+</div>

@@ -1,0 +1,18 @@
+@if (product(); as p) {
+  <a routerLink="/productos" class="btn btn-link ps-0">&larr; Volver al catálogo</a>
+  <div class="row">
+    <div class="col-md-6">
+      <img [src]="p.imageUrl" [alt]="p.name" class="img-fluid rounded">
+    </div>
+    <div class="col-md-6">
+      <h1>{{ p.name }}</h1>
+      <p class="text-muted">{{ p.categoryName }}</p>
+      <p>{{ p.description }}</p>
+      <p class="fs-3 fw-bold">{{ p.price | currency }}</p>
+    </div>
+  </div>
+} @else if (errorMessage()) {
+  <p class="text-danger">{{ errorMessage() }}</p>
+} @else {
+  <p>Cargando producto...</p>
+}
