@@ -6,12 +6,14 @@
 
 **Architecture:** Two independent projects in one repo — `backend/CircuitoMX.Api` (ASP.NET Core Web API with Controllers, EF Core Code-First against SQL Server) and `frontend/circuitomx-web` (Angular standalone app with Bootstrap 5). The Angular app consumes the API over HTTP/CORS; there is no shared code between them.
 
-**Tech Stack:** .NET 10 SDK, ASP.NET Core Web API (Controllers), EF Core 10 (SqlServer provider), SQL Server 2022 in Docker, Swashbuckle (Swagger UI), Angular 22 (standalone components, 2025 file-naming style, zone-based), Bootstrap 5, RxJS/HttpClient.
+**Tech Stack:** .NET 10 SDK, ASP.NET Core Web API (Controllers), EF Core 10 (SqlServer provider), SQL Server 2022 in Docker, Swashbuckle (Swagger UI), Angular 22 (standalone components, 2025 file-naming style, **zoneless** — see amendment below), Bootstrap 5, RxJS/HttpClient.
+
+> **Amendment (found during Task 12 execution):** `ng new` on this Angular 22 CLI does not add a `zone.js` polyfill by default — the workspace is zoneless out of the box. Adding `zone.js` + `provideZoneChangeDetection()` back was tried and did **not** reliably trigger change detection after async `HttpClient` subscribe callbacks in this esbuild/Vite dev-server setup. The working, verified fix is to keep the workspace zoneless (`provideZonelessChangeDetection()` in `app.config.ts`) and hold any state populated from an async subscribe in an Angular `signal()` instead of a plain field — signals reliably schedule change detection independent of zone.js. Every remaining task below that assigns component state inside `.subscribe(...)` uses a signal for that state; read/write it as `mySignal()` / `mySignal.set(...)` in code and `mySignal()` in templates.
 
 ## Global Constraints
 
 - Backend uses Controllers, not Minimal APIs (`dotnet new webapi --use-controllers`), target `net10.0`.
-- Frontend uses Angular CLI defaults: standalone components, 2025 file-naming style (`foo.ts`/`foo.html`/`foo.css`, class `Foo` — no `Component` suffix), zone-based (no `--zoneless`).
+- Frontend uses Angular CLI defaults: standalone components, 2025 file-naming style (`foo.ts`/`foo.html`/`foo.css`, class `Foo` — no `Component` suffix). No `--zoneless` flag was passed to `ng new`, but the resulting workspace is zoneless anyway (no `zone.js` polyfill) — see the amendment above. Async-loaded component state must use `signal()`.
 - No automated testing (unit or e2e) — explicitly out of scope per project decision. Every task is verified manually (curl, Swagger UI, or the browser) instead of with a test suite.
 - Images are online URLs only — no file upload handling.
 - No authentication/authorization and no frontend admin UI — the API's write endpoints (POST/PUT/DELETE) are verified manually via Swagger only.
@@ -1145,7 +1147,7 @@ export const errorInterceptor: HttpInterceptorFn = (req, next) => {
 - [ ] **Step 8: Provide `HttpClient` with the interceptor in `src/app/app.config.ts`**
 
 ```typescript
-import { ApplicationConfig, provideBrowserGlobalErrorListeners } from '@angular/core';
+import { ApplicationConfig, provideBrowserGlobalErrorListeners, provideZonelessChangeDetection } from '@angular/core';
 import { provideRouter } from '@angular/router';
 import { provideHttpClient, withInterceptors } from '@angular/common/http';
 
@@ -1154,12 +1156,15 @@ import { errorInterceptor } from './core/interceptors/error.interceptor';
 
 export const appConfig: ApplicationConfig = {
   providers: [
+    provideZonelessChangeDetection(),
     provideBrowserGlobalErrorListeners(),
     provideRouter(routes),
     provideHttpClient(withInterceptors([errorInterceptor]))
   ]
 };
 ```
+
+(`provideZonelessChangeDetection()` is added explicitly here for clarity, even though it matches the CLI's own zoneless default — see the amendment in the Global Constraints section.)
 
 - [ ] **Step 9: Verify the project still builds**
 
@@ -1192,7 +1197,7 @@ git commit -m "feat(frontend): add models, environment config, API services, and
 - [ ] **Step 1: Write `inicio.ts`**
 
 ```typescript
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
@@ -1206,11 +1211,11 @@ import { Product } from '../../core/models/product.model';
 })
 export class Inicio implements OnInit {
   private productService = inject(ProductService);
-  featuredProducts: Product[] = [];
+  featuredProducts = signal<Product[]>([]);
 
   ngOnInit(): void {
     this.productService.getAll().subscribe(products => {
-      this.featuredProducts = products.slice(0, 3);
+      this.featuredProducts.set(products.slice(0, 3));
     });
   }
 }
@@ -1227,7 +1232,7 @@ export class Inicio implements OnInit {
 
 <h2 class="mb-3">Productos destacados</h2>
 <div class="row row-cols-1 row-cols-md-3 g-4">
-  @for (product of featuredProducts; track product.id) {
+  @for (product of featuredProducts(); track product.id) {
     <div class="col">
       <div class="card h-100">
         <img [src]="product.imageUrl" [alt]="product.name" class="card-img-top">
@@ -1371,7 +1376,7 @@ git commit -m "feat(frontend): add Buscador component for search and category fi
 - [ ] **Step 1: Write `listado-productos.ts`**
 
 ```typescript
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { ProductService } from '../../../core/services/product.service';
@@ -1392,13 +1397,13 @@ export class ListadoProductos implements OnInit {
   private route = inject(ActivatedRoute);
   private router = inject(Router);
 
-  products: Product[] = [];
-  categories: Category[] = [];
+  products = signal<Product[]>([]);
+  categories = signal<Category[]>([]);
   search = '';
   selectedCategoryId: number | null = null;
 
   ngOnInit(): void {
-    this.categoryService.getAll().subscribe(categories => (this.categories = categories));
+    this.categoryService.getAll().subscribe(categories => this.categories.set(categories));
 
     this.route.queryParamMap.subscribe(params => {
       this.search = params.get('search') ?? '';
@@ -1411,7 +1416,7 @@ export class ListadoProductos implements OnInit {
   private loadProducts(): void {
     this.productService
       .getAll(this.search || undefined, this.selectedCategoryId ?? undefined)
-      .subscribe(products => (this.products = products));
+      .subscribe(products => this.products.set(products));
   }
 
   onSearchChange(search: string): void {
@@ -1432,13 +1437,15 @@ export class ListadoProductos implements OnInit {
 }
 ```
 
+Note: `search` and `selectedCategoryId` stay plain fields here — they are only read from within template bindings passed as `@Input()`s to `Buscador` (`[search]="search"`), which Angular re-evaluates on every change-detection pass triggered by the `products`/`categories` signal writes above, so they don't need to be signals themselves.
+
 - [ ] **Step 2: Write `listado-productos.html`**
 
 ```html
 <h1 class="mb-4">Catálogo de productos</h1>
 
 <app-buscador
-  [categories]="categories"
+  [categories]="categories()"
   [search]="search"
   [selectedCategoryId]="selectedCategoryId"
   (searchChange)="onSearchChange($event)"
@@ -1446,7 +1453,7 @@ export class ListadoProductos implements OnInit {
 </app-buscador>
 
 <div class="row row-cols-1 row-cols-md-3 g-4">
-  @for (product of products; track product.id) {
+  @for (product of products(); track product.id) {
     <div class="col">
       <a [routerLink]="['/productos', product.id]" class="text-decoration-none text-reset">
         <div class="card h-100">
@@ -1496,7 +1503,7 @@ git commit -m "feat(frontend): implement ListadoProductos with live search and c
 - [ ] **Step 1: Write `detalle-producto.ts`**
 
 ```typescript
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProductService } from '../../../core/services/product.service';
@@ -1512,11 +1519,11 @@ export class DetalleProducto implements OnInit {
   private route = inject(ActivatedRoute);
   private productService = inject(ProductService);
 
-  product: Product | null = null;
+  product = signal<Product | null>(null);
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.productService.getById(id).subscribe(product => (this.product = product));
+    this.productService.getById(id).subscribe(product => this.product.set(product));
   }
 }
 ```
@@ -1524,17 +1531,17 @@ export class DetalleProducto implements OnInit {
 - [ ] **Step 2: Write `detalle-producto.html`**
 
 ```html
-@if (product) {
+@if (product(); as p) {
   <a routerLink="/productos" class="btn btn-link ps-0">&larr; Volver al catálogo</a>
   <div class="row">
     <div class="col-md-6">
-      <img [src]="product.imageUrl" [alt]="product.name" class="img-fluid rounded">
+      <img [src]="p.imageUrl" [alt]="p.name" class="img-fluid rounded">
     </div>
     <div class="col-md-6">
-      <h1>{{ product.name }}</h1>
-      <p class="text-muted">{{ product.categoryName }}</p>
-      <p>{{ product.description }}</p>
-      <p class="fs-3 fw-bold">{{ product.price | currency }}</p>
+      <h1>{{ p.name }}</h1>
+      <p class="text-muted">{{ p.categoryName }}</p>
+      <p>{{ p.description }}</p>
+      <p class="fs-3 fw-bold">{{ p.price | currency }}</p>
     </div>
   </div>
 } @else {
@@ -1628,7 +1635,7 @@ git commit -m "feat(frontend): implement Contacto static page"
 - [ ] **Step 1: Add loading/error state to `inicio.ts`**
 
 ```typescript
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import { ProductService } from '../../core/services/product.service';
@@ -1642,19 +1649,19 @@ import { Product } from '../../core/models/product.model';
 })
 export class Inicio implements OnInit {
   private productService = inject(ProductService);
-  featuredProducts: Product[] = [];
-  loading = true;
-  errorMessage: string | null = null;
+  featuredProducts = signal<Product[]>([]);
+  loading = signal(true);
+  errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
     this.productService.getAll().subscribe({
       next: products => {
-        this.featuredProducts = products.slice(0, 3);
-        this.loading = false;
+        this.featuredProducts.set(products.slice(0, 3));
+        this.loading.set(false);
       },
       error: (err: Error) => {
-        this.errorMessage = err.message;
-        this.loading = false;
+        this.errorMessage.set(err.message);
+        this.loading.set(false);
       }
     });
   }
@@ -1664,38 +1671,38 @@ export class Inicio implements OnInit {
 Add before the `<h2>` in `inicio.html`:
 
 ```html
-@if (loading) {
+@if (loading()) {
   <p>Cargando productos destacados...</p>
-} @else if (errorMessage) {
-  <p class="text-danger">{{ errorMessage }}</p>
+} @else if (errorMessage()) {
+  <p class="text-danger">{{ errorMessage() }}</p>
 }
 ```
 
 - [ ] **Step 2: Add loading/error state to `listado-productos.ts`**
 
-Add `loading` and `errorMessage` fields and update `loadProducts()`:
+Add `loading` and `errorMessage` signals and update `loadProducts()`:
 
 ```typescript
-  products: Product[] = [];
-  categories: Category[] = [];
+  products = signal<Product[]>([]);
+  categories = signal<Category[]>([]);
   search = '';
   selectedCategoryId: number | null = null;
-  loading = true;
-  errorMessage: string | null = null;
+  loading = signal(true);
+  errorMessage = signal<string | null>(null);
 
   private loadProducts(): void {
-    this.loading = true;
-    this.errorMessage = null;
+    this.loading.set(true);
+    this.errorMessage.set(null);
     this.productService
       .getAll(this.search || undefined, this.selectedCategoryId ?? undefined)
       .subscribe({
         next: products => {
-          this.products = products;
-          this.loading = false;
+          this.products.set(products);
+          this.loading.set(false);
         },
         error: (err: Error) => {
-          this.errorMessage = err.message;
-          this.loading = false;
+          this.errorMessage.set(err.message);
+          this.loading.set(false);
         }
       });
   }
@@ -1704,13 +1711,13 @@ Add `loading` and `errorMessage` fields and update `loadProducts()`:
 Wrap the product grid in `listado-productos.html` with a loading/error check:
 
 ```html
-@if (loading) {
+@if (loading()) {
   <p>Cargando productos...</p>
-} @else if (errorMessage) {
-  <p class="text-danger">{{ errorMessage }}</p>
+} @else if (errorMessage()) {
+  <p class="text-danger">{{ errorMessage() }}</p>
 } @else {
   <div class="row row-cols-1 row-cols-md-3 g-4">
-    @for (product of products; track product.id) {
+    @for (product of products(); track product.id) {
       <div class="col">
         <a [routerLink]="['/productos', product.id]" class="text-decoration-none text-reset">
           <div class="card h-100">
@@ -1733,7 +1740,7 @@ Wrap the product grid in `listado-productos.html` with a loading/error check:
 - [ ] **Step 3: Add loading/error state to `detalle-producto.ts`**
 
 ```typescript
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, OnInit, inject, signal } from '@angular/core';
 import { CurrencyPipe } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { ProductService } from '../../../core/services/product.service';
@@ -1749,14 +1756,14 @@ export class DetalleProducto implements OnInit {
   private route = inject(ActivatedRoute);
   private productService = inject(ProductService);
 
-  product: Product | null = null;
-  errorMessage: string | null = null;
+  product = signal<Product | null>(null);
+  errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
     this.productService.getById(id).subscribe({
-      next: product => (this.product = product),
-      error: (err: Error) => (this.errorMessage = err.message)
+      next: product => this.product.set(product),
+      error: (err: Error) => this.errorMessage.set(err.message)
     });
   }
 }
@@ -1765,21 +1772,21 @@ export class DetalleProducto implements OnInit {
 Update `detalle-producto.html`:
 
 ```html
-@if (product) {
+@if (product(); as p) {
   <a routerLink="/productos" class="btn btn-link ps-0">&larr; Volver al catálogo</a>
   <div class="row">
     <div class="col-md-6">
-      <img [src]="product.imageUrl" [alt]="product.name" class="img-fluid rounded">
+      <img [src]="p.imageUrl" [alt]="p.name" class="img-fluid rounded">
     </div>
     <div class="col-md-6">
-      <h1>{{ product.name }}</h1>
-      <p class="text-muted">{{ product.categoryName }}</p>
-      <p>{{ product.description }}</p>
-      <p class="fs-3 fw-bold">{{ product.price | currency }}</p>
+      <h1>{{ p.name }}</h1>
+      <p class="text-muted">{{ p.categoryName }}</p>
+      <p>{{ p.description }}</p>
+      <p class="fs-3 fw-bold">{{ p.price | currency }}</p>
     </div>
   </div>
-} @else if (errorMessage) {
-  <p class="text-danger">{{ errorMessage }}</p>
+} @else if (errorMessage()) {
+  <p class="text-danger">{{ errorMessage() }}</p>
 } @else {
   <p>Cargando producto...</p>
 }
