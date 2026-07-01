@@ -23,6 +23,8 @@ export class ListadoProductos implements OnInit {
   categories = signal<Category[]>([]);
   search = '';
   selectedCategoryId: number | null = null;
+  loading = signal(true);
+  errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
     this.categoryService.getAll().subscribe(categories => this.categories.set(categories));
@@ -36,9 +38,20 @@ export class ListadoProductos implements OnInit {
   }
 
   private loadProducts(): void {
+    this.loading.set(true);
+    this.errorMessage.set(null);
     this.productService
       .getAll(this.search || undefined, this.selectedCategoryId ?? undefined)
-      .subscribe(products => this.products.set(products));
+      .subscribe({
+        next: products => {
+          this.products.set(products);
+          this.loading.set(false);
+        },
+        error: (err: Error) => {
+          this.errorMessage.set(err.message);
+          this.loading.set(false);
+        }
+      });
   }
 
   onSearchChange(search: string): void {

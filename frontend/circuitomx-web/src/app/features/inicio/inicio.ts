@@ -13,10 +13,19 @@ import { Product } from '../../core/models/product.model';
 export class Inicio implements OnInit {
   private productService = inject(ProductService);
   featuredProducts = signal<Product[]>([]);
+  loading = signal(true);
+  errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
-    this.productService.getAll().subscribe(products => {
-      this.featuredProducts.set(products.slice(0, 3));
+    this.productService.getAll().subscribe({
+      next: products => {
+        this.featuredProducts.set(products.slice(0, 3));
+        this.loading.set(false);
+      },
+      error: (err: Error) => {
+        this.errorMessage.set(err.message);
+        this.loading.set(false);
+      }
     });
   }
 }

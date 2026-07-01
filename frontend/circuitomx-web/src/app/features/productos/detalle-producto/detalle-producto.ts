@@ -15,9 +15,13 @@ export class DetalleProducto implements OnInit {
   private productService = inject(ProductService);
 
   product = signal<Product | null>(null);
+  errorMessage = signal<string | null>(null);
 
   ngOnInit(): void {
     const id = Number(this.route.snapshot.paramMap.get('id'));
-    this.productService.getById(id).subscribe(product => this.product.set(product));
+    this.productService.getById(id).subscribe({
+      next: product => this.product.set(product),
+      error: (err: Error) => this.errorMessage.set(err.message)
+    });
   }
 }

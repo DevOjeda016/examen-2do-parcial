@@ -11,6 +11,8 @@
       <p class="fs-3 fw-bold">{{ p.price | currency }}</p>
     </div>
   </div>
+} @else if (errorMessage()) {
+  <p class="text-danger">{{ errorMessage() }}</p>
 } @else {
   <p>Cargando producto...</p>
 }

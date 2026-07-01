@@ -5,6 +5,11 @@
 </div>
 
 <h2 class="mb-3">Productos destacados</h2>
+@if (loading()) {
+  <p>Cargando productos destacados...</p>
+} @else if (errorMessage()) {
+  <p class="text-danger">{{ errorMessage() }}</p>
+}
 <div class="row row-cols-1 row-cols-md-3 g-4">
   @for (product of featuredProducts(); track product.id) {
     <div class="col">
